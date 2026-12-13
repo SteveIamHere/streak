@@ -1,6 +1,6 @@
 // Cache-first: after the first visit the app never touches the network.
 // Bump the version when you change any file, so the phone picks up the new copy.
-const C = "streak-v1";
+const C = "streak-v2";
 const FILES = ["./", "index.html", "manifest.json", "icon-180.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
