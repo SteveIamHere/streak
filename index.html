@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Streak">
+<meta name="theme-color" content="#f4f3f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161718" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>Streak</title>
+<style>
+:root{
+  --bg:#f4f3f7;--surface:#fff;--line:#e0dde8;--fg:#1b1726;--muted:#6c677a;--empty:#ebe9f0;
+  --done:#0f9d73;--done-bg:#d6f3e9;--done-fg:#0b6b4f;
+  --part:#b7791f;--part-bg:#fbefd6;--part-fg:#7a4f0f;
+  --miss:#c2413a;--miss-bg:#f9dfdc;--miss-fg:#8f2620;
+  --rest:#2f6fd6;--rest-bg:#dde8fb;--rest-fg:#1d4c99;
+  font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#161718;--surface:#1f2123;--line:#2d3033;--fg:#e9ecec;--muted:#8a9194;--empty:#202224;
+  --done:#2fd6a0;--done-bg:#1d3a32;--done-fg:#3fe0aa;
+  --part:#e5a63b;--part-bg:#33260f;--part-fg:#f1c879;
+  --miss:#f0466e;--miss-bg:#3a1e27;--miss-fg:#ff6b8d;
+  --rest:#5d9bff;--rest-bg:#1c2c45;--rest-fg:#8db8ff;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font-size:16px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 14px)}
+.wrap{max-width:520px;margin:0 auto;display:grid;gap:14px}
+.top{display:flex;align-items:center;justify-content:space-between}
+h1{font-size:26px;font-weight:800;margin:0;letter-spacing:-.02em}
+.nav{display:flex;align-items:center;gap:4px}
+.nav span{font-weight:600;font-size:15px;min-width:110px;text-align:center}
+button{font:inherit;color:inherit;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px}
+button:disabled{opacity:.3}
+button:active:not(:disabled){transform:scale(.95)}
+.icon{width:40px;height:40px;padding:0;font-size:22px;line-height:1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center}
+.stats b{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.stats span{font-size:12px;color:var(--muted)}
+#st{color:var(--done)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dow{font-size:11px;font-weight:600;color:var(--muted);text-align:center}
+.cell{aspect-ratio:1;border-radius:10px;background:var(--empty);position:relative;display:grid;place-items:center;border:1.5px solid transparent;font-variant-numeric:tabular-nums}
+.cell .n{position:absolute;top:3px;left:5px;font-size:10px;color:var(--muted)}
+.cell .v{font-size:12px;font-weight:700;margin-top:7px}
+.cell.blank{background:none}
+.cell.future{opacity:.4}
+.cell.done{background:var(--done-bg);color:var(--done-fg)}
+.cell.part{background:var(--part-bg);color:var(--part-fg)}
+.cell.miss{background:var(--miss-bg);color:var(--miss-fg)}
+.cell.rest{background:var(--rest-bg);color:var(--rest-fg)}
+.cell.done .n,.cell.part .n,.cell.miss .n,.cell.rest .n{color:inherit;opacity:.75}
+.cell.today{border-color:var(--fg)}
+.cell.sel{border-color:var(--muted);border-style:dashed}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:14px}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h2{margin:0;font-size:17px;font-weight:700}
+.pill{font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--empty);color:var(--muted)}
+.pill.done{background:var(--done-bg);color:var(--done-fg)}.pill.part{background:var(--part-bg);color:var(--part-fg)}
+.pill.miss{background:var(--miss-bg);color:var(--miss-fg)}.pill.rest{background:var(--rest-bg);color:var(--rest-fg)}
+.counter{display:grid;grid-template-columns:64px 1fr 64px;align-items:center}
+.round{width:64px;height:64px;border-radius:50%;padding:0;font-size:32px;line-height:1}
+.primary{background:var(--done);border-color:var(--done);color:#fff}
+.count{text-align:center;font-variant-numeric:tabular-nums}
+.count b{font-size:46px;font-weight:800}
+.count small{font-size:18px;color:var(--muted);margin-left:4px}
+.wide{width:100%;font-weight:600}
+#rest[aria-pressed="true"]{background:var(--rest);border-color:var(--rest);color:#fff}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.goal{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.goal b{color:var(--fg);min-width:20px;text-align:center;font-size:16px}
+.goal button{padding:4px 12px}
+.mini{padding:6px 10px;font-size:13px;color:var(--muted)}
+.note{margin:0;font-size:12px;color:var(--muted);min-height:1em}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <h1>Streak</h1>
+    <div class="nav">
+      <button class="icon" id="prev" aria-label="Previous month">‹</button>
+      <span id="month"></span>
+      <button class="icon" id="next" aria-label="Next month">›</button>
+    </div>
+  </header>
+
+  <section class="stats">
+    <div><b id="st">0</b><span>day streak</span></div>
+    <div><b id="hit">0</b><span>days hit</span></div>
+    <div><b id="tot">0</b><span>shorts</span></div>
+  </section>
+
+  <div class="cal" id="cal"></div>
+
+  <section class="panel">
+    <div class="ph"><h2 id="pDate"></h2><span class="pill" id="pPill"></span></div>
+    <div class="counter">
+      <button class="round" id="minus" aria-label="Remove one">−</button>
+      <div class="count"><b id="cnt">0</b><small id="cntG"></small></div>
+      <button class="round primary" id="plus" aria-label="Add one">+</button>
+    </div>
+    <button class="wide" id="rest" aria-pressed="false">Rest day</button>
+    <div class="foot">
+      <div class="goal">Goal <button id="gM" aria-label="Lower goal">−</button><b id="goal">3</b><button id="gP" aria-label="Raise goal">+</button></div>
+      <div><button class="mini" id="dl">Backup</button> <button class="mini" id="ul">Restore</button></div>
+      <input type="file" id="ulf" accept=".json,application/json" hidden>
+    </div>
+    <p class="note" id="note"></p>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, "0");
+  const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const today = () => keyOf(new Date());
+  const yday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return keyOf(d); };
+  const editable = k => k === today() || k === yday();
+  const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const LS = "streak-v1";
+
+  // days[key] = {s: shorts, r: rest, g: goal that day}
+  const S = { days: {}, goal: 3, start: null, view: new Date(), sel: today() };
+  S.view.setDate(1);
+  try { const o = JSON.parse(localStorage.getItem(LS) || "{}"); S.days = o.days || {}; S.goal = o.goal || 3; S.start = o.start || null; } catch (e) {}
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+  function save() {
+    try { localStorage.setItem(LS, JSON.stringify({ days: S.days, goal: S.goal, start: S.start })); $("note").textContent = ""; }
+    catch (e) { $("note").textContent = "Couldn't save. Make a backup."; }
+  }
+
+  function info(k) {
+    const t = today();
+    if (k > t) return { cls: "future", pct: null };
+    if (!S.start || k < S.start) return { cls: "", pct: null };
+    const d = S.days[k];
+    if (d && d.r) return { cls: "rest", pct: 100 };
+    const pct = d ? Math.round((d.s || 0) / (d.g || S.goal) * 100) : 0;
+    if (pct >= 100) return { cls: "done", pct };
+    if (pct > 0) return { cls: "part", pct };
+    return { cls: k === t ? "" : "miss", pct: 0 };   // today at 0 is still in progress
+  }
+
+  function setDay(k, v) {
+    if (!editable(k)) return;
+    if (!S.start || k < S.start) S.start = k;
+    if (!v.s && !v.r) delete S.days[k];
+    else S.days[k] = { s: v.s || 0, r: !!v.r, g: k === today() ? S.goal : (v.g || S.goal) };
+    save(); render();
+  }
+
+  function streak() {
+    const d = new Date(); let n = 0;
+    if (!(info(keyOf(d)).pct >= 100)) d.setDate(d.getDate() - 1);   // today not done yet doesn't break it
+    while (info(keyOf(d)).pct >= 100) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+
+  function render() {
+    const y = S.view.getFullYear(), m = S.view.getMonth(), now = new Date(), t = today();
+    $("month").textContent = `${MONTHS[m]} ${y}`;
+    $("next").disabled = y > now.getFullYear() || (y === now.getFullYear() && m >= now.getMonth());
+    const sy = S.start ? +S.start.slice(0, 4) : now.getFullYear(), sm = S.start ? +S.start.slice(5, 7) - 1 : now.getMonth();
+    $("prev").disabled = y < sy || (y === sy && m <= sm);
+
+    const f = document.createDocumentFragment();
+    for (const n of "MTWTFSS") { const e = document.createElement("div"); e.className = "dow"; e.textContent = n; f.appendChild(e); }
+    const first = (new Date(y, m, 1).getDay() + 6) % 7, len = new Date(y, m + 1, 0).getDate();
+    for (let i = 0; i < first; i++) { const e = document.createElement("div"); e.className = "cell blank"; f.appendChild(e); }
+    let hit = 0, tot = 0;
+    for (let day = 1; day <= len; day++) {
+      const k = `${y}-${pad(m + 1)}-${pad(day)}`, i = info(k), c = document.createElement("div");
+      c.className = "cell " + i.cls + (k === t ? " today" : k === S.sel ? " sel" : "");
+      c.dataset.k = k;
+      c.innerHTML = `<span class="n">${day}</span><span class="v">${i.pct == null ? "" : i.pct + "%"}</span>`;
+      f.appendChild(c);
+      if (i.pct >= 100) hit++;
+      tot += (S.days[k] && S.days[k].s) || 0;
+    }
+    const cal = $("cal"); cal.textContent = ""; cal.appendChild(f);
+    $("st").textContent = streak(); $("hit").textContent = hit; $("tot").textContent = tot;
+
+    if (!editable(S.sel)) S.sel = t;
+    const k = S.sel, d = S.days[k] || { s: 0, r: false }, i = info(k);
+    const date = new Date(k + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+    $("pDate").textContent = (k === t ? "Today · " : "Yesterday · ") + date;
+    $("cnt").textContent = d.s || 0;
+    $("cntG").textContent = "/ " + (k === t ? S.goal : d.g || S.goal);
+    $("pPill").className = "pill " + i.cls;
+    $("pPill").textContent = i.cls === "rest" ? "Rest" : (i.pct || 0) + "%";
+    $("minus").disabled = !d.s;
+    $("rest").setAttribute("aria-pressed", d.r ? "true" : "false");
+    $("rest").textContent = d.r ? "Rest day ✓" : "Rest day";
+    $("goal").textContent = S.goal;
+  }
+
+  const cur = () => ({ ...(S.days[S.sel] || { s: 0, r: false }) });
+  $("plus").onclick = () => { const v = cur(); v.s = (v.s || 0) + 1; setDay(S.sel, v); };
+  $("minus").onclick = () => { const v = cur(); v.s = Math.max(0, (v.s || 0) - 1); setDay(S.sel, v); };
+  $("rest").onclick = () => { const v = cur(); v.r = !v.r; setDay(S.sel, v); };
+  const setGoal = g => {
+    S.goal = Math.max(1, Math.min(20, g));
+    const td = S.days[today()]; if (td) td.g = S.goal;
+    save(); render();
+  };
+  $("gM").onclick = () => setGoal(S.goal - 1);
+  $("gP").onclick = () => setGoal(S.goal + 1);
+  $("prev").onclick = () => { S.view.setMonth(S.view.getMonth() - 1); render(); };
+  $("next").onclick = () => { S.view.setMonth(S.view.getMonth() + 1); render(); };
+  $("cal").onclick = e => { const c = e.target.closest(".cell"); if (c && c.dataset.k && editable(c.dataset.k)) { S.sel = c.dataset.k; render(); } };
+
+  // backup: iOS share sheet (Save to Files / AirDrop), fallback to download
+  $("dl").onclick = async () => {
+    const json = JSON.stringify({ app: "shorts-streak", v: 1, exported: new Date().toISOString(), goal: S.goal, start: S.start, days: S.days });
+    const name = `streak-${today()}.json`, file = new File([json], name, { type: "application/json" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); } catch (e) {}
+      return;
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(file); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  // restore: accepts this app's backups and the old Shorts Streak backups
+  $("ul").onclick = () => $("ulf").click();
+  $("ulf").onchange = async e => {
+    const f = e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    try {
+      const o = JSON.parse(await f.text());
+      if (!o || typeof o.days !== "object") throw 0;
+      let n = 0;
+      for (const k in o.days) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) continue;
+        const v = o.days[k] || {};
+        if (!v.s && !v.r) continue;
+        S.days[k] = { s: v.s || 0, r: !!v.r, g: v.g || o.goal || S.goal };
+        if (!S.start || k < S.start) S.start = k;
+        n++;
+      }
+      if (o.goal) S.goal = o.goal;
+      save(); render();
+      $("note").textContent = `Restored ${n} day${n === 1 ? "" : "s"}.`;
+    } catch (err) { $("note").textContent = "That file isn't a backup."; }
+  };
+
+  // new day while the app stays open
+  let last = today();
+  const tick = () => { const t = today(); if (t !== last) { if (S.sel === last) S.sel = t; last = t; render(); } };
+  setInterval(tick, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  render();
+})();
+</script>
+</body>
+</html>
