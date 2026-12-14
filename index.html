@@ -14,7 +14,7 @@
 <title>Streak</title>
 <meta name="claude:search" content="A monthly calendar for a phone. In settings you add your own activities, each with a name and a point percentage, such as Short 50 or Walk 20. Below the calendar, tap an activity to add its percent to today or yesterday, or tap the red minus to take it off. Days are red at 0, amber partway, green at 100 percent or more, and purple for the best day of the month.">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f3f7,#161718);--ink:light-dark(#1b1726,#e9ecec);--mut:light-dark(#6c677a,#8a9194);--cell:light-dark(#ebe9f0,#202224);--line:light-dark(#e0dde8,#2d3033);--surf:light-dark(#fff,#1f2123);--miss-bg:light-dark(#f9dfdc,#3a1e27);--miss-fg:light-dark(#8f2620,#ff6b8d);--miss-ln:light-dark(#e3b3ae,#6b2b3c);--ok-bg:light-dark(#d6f3e9,#1d3a32);--ok-fg:light-dark(#0b6b4f,#3fe0aa);--ok:light-dark(#0f9d73,#2fd6a0);--pt-bg:light-dark(#fbefd6,#33260f);--pt-fg:light-dark(#7a4f0f,#f1c879);--bs-bg:light-dark(#ece3fd,#33264f);--bs-fg:light-dark(#7c3aed,#b794ff)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f3f7,#161718);--ink:light-dark(#1b1726,#e9ecec);--mut:light-dark(#6c677a,#8a9194);--cell:light-dark(#ebe9f0,#202224);--line:light-dark(#e0dde8,#2d3033);--surf:light-dark(#fff,#1f2123);--miss-bg:light-dark(#f9dfdc,#3a1e27);--miss-fg:light-dark(#8f2620,#ff6b8d);--miss-ln:light-dark(#e3b3ae,#6b2b3c);--ok-bg:light-dark(#d6f3e9,#1d3a32);--ok-fg:light-dark(#0b6b4f,#3fe0aa);--ok:light-dark(#0f9d73,#2fd6a0);--pt-bg:light-dark(#fbefd6,#33260f);--pt-fg:light-dark(#7a4f0f,#f1c879);--bs-bg:light-dark(#ece3fd,#33264f);--bs-fg:light-dark(#7c3aed,#b794ff);--ln:light-dark(#5b63e6,#7b83ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 16px);-webkit-user-select:none;user-select:none}
@@ -32,7 +32,18 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .c .n{position:absolute;top:4px;left:6px;font-size:11px}
 .c .v{font-size:clamp(12px,2vw,16px);font-weight:700}
 .c.f{opacity:.5}
-@media (max-width:520px){.c{aspect-ratio:1/1.1}.c .n{font-size:10px;top:3px;left:5px}.c .v{font-size:12px;margin-top:10px}}
+.c{align-content:center}
+.c .h{font-size:10px;font-weight:600;opacity:.8;line-height:1.2;color:var(--ink)}
+.c.m .h,.c.p .h,.c.g .h,.c.b .h{color:inherit}
+.ln{position:absolute;bottom:4px;height:3px;background:var(--ln);pointer-events:none}
+.ln.in{left:-6px;right:55%;border-radius:0 3px 3px 0}
+.ln.out{left:55%;right:-6px;border-radius:3px 0 0 3px}
+.pcrow{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.pcrow b{color:var(--ink)}
+.set{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:12px}
+.set input{font:inherit;font-size:16px;color:inherit;height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);width:100%}
+.set small{color:var(--mut);font-size:12px}
+@media (max-width:520px){.c{aspect-ratio:1/1.1}.c .n{font-size:10px;top:3px;left:5px}.c .v{font-size:12px;margin-top:10px}.c .h{font-size:9px}}
 .c.m{background:var(--miss-bg);border-color:var(--miss-ln);color:var(--miss-fg)}
 .c.g{background:var(--ok-bg);border-color:color-mix(in srgb,var(--ok) 40%,transparent);color:var(--ok-fg)}
 .c.b{background:var(--bs-bg);border-color:color-mix(in srgb,var(--bs-fg) 40%,transparent);color:var(--bs-fg)}
@@ -72,7 +83,7 @@ h2{margin:0;font-size:20px;font-weight:800}
 <main>
   <header><h1>Streak</h1><nav><button class="gear" id="g" aria-label="Settings">⚙</button><button id="p" aria-label="Previous month">‹</button><span id="m"></span><button id="n" aria-label="Next month">›</button></nav></header>
   <div id="cal"></div>
-  <section class="panel"><div class="ph"><h2 id="td"></h2><span class="pill m" id="tp">0%</span></div><div id="acts" style="display:grid;gap:8px"></div></section>
+  <section class="panel"><div class="ph"><h2 id="td"></h2><span class="pill m" id="tp">0%</span></div><div class="pcrow" id="pc" hidden></div><div id="acts" style="display:grid;gap:8px"></div></section>
 </main>
 <div id="sh" role="dialog" aria-modal="true" aria-label="Settings">
   <div class="sheet">
@@ -80,6 +91,7 @@ h2{margin:0;font-size:20px;font-weight:800}
     <div class="lbl"><span>Name</span><span>Points %</span><span></span></div>
     <div id="list" style="display:grid;gap:8px"></div>
     <button class="add" id="add">+ Add</button>
+    <div class="set"><label for="gid" style="font-weight:700">PC time gist</label><input id="gid" placeholder="Gist ID or link" autocomplete="off" spellcheck="false"><small id="gmsg">From the PC Time app setup. Leave empty to hide PC hours.</small></div>
   </div>
 </div>
 <script>{
@@ -101,9 +113,46 @@ const named=()=>acts.filter(a=>a.name.trim());
 const dayPct=k=>{const d=log[k]||{};return Math.round(acts.reduce((t,a)=>t+(d[a.id]||0)*pts(a),0))};
 const cls=p=>p>=100?"g":p>0?"p":"m";
 
+// PC time: sessions uploaded by the PC Time tray app to a secret gist
+const LG="streak-pc-gist",LP="streak-pc-v1";
+let gid="",pc=null,pcAt=0,pcDays={};
+try{gid=localStorage.getItem(LG)||"";pc=JSON.parse(localStorage.getItem(LP)||"null")}catch(e){}
+const hm=ms=>{const t=Math.round(ms/60000);return t<60?t+"m":Math.floor(t/60)+"h "+pad(t%60)+"m"};
+const tm=t=>new Date(t).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
+// split every session at midnight: pcDays["2026-12-14"]=[{from,to,in,out,s,e,live}]
+const indexPc=()=>{
+  pcDays={};if(!pc||!Array.isArray(pc.sessions))return;
+  const last=pc.sessions[pc.sessions.length-1];
+  for(const x of pc.sessions){
+    if(!x||typeof x.s!=="number"||typeof x.e!=="number"||x.e<x.s)continue;
+    const live=x===last&&Date.now()-pc.updated<15*60000,e=live?Math.max(x.e,Date.now()):x.e;
+    for(let a=x.s;a<e;){
+      const d=new Date(a),b=Math.min(e,new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime());
+      (pcDays[keyOf(d)]||=[]).push({from:a,to:b,in:a>x.s,out:b<e,s:x.s,e,live:live&&b===e});
+      a=b;
+    }
+  }
+};
+const loadPc=async()=>{
+  if(!gid){pc=null;indexPc();render();return}
+  pcAt=Date.now();
+  try{
+    const r=await fetch("https://api.github.com/gists/"+gid,{cache:"no-store"});
+    if(!r.ok)throw r.status;
+    const f=(await r.json()).files["pc-time.json"];if(!f)throw "no file";
+    const d=JSON.parse(f.truncated?await (await fetch(f.raw_url)).text():f.content);
+    if(!Array.isArray(d.sessions))throw "bad data";
+    pc=d;try{localStorage.setItem(LP,JSON.stringify(d))}catch(e){}
+    $("gmsg").textContent="Updated "+tm(d.updated||Date.now())+".";
+  }catch(e){$("gmsg").textContent="Couldn't load PC time ("+e+"). Showing the last copy."}
+  indexPc();render();
+};
+
 let now=new Date(),y=now.getFullYear(),m=now.getMonth(),sel=keyOf(now);
 const yd=()=>{const d=new Date(now);d.setDate(d.getDate()-1);return keyOf(d)};
 const editable=k=>k===keyOf(now)||k===yd();
+const pcCell=k=>{const l=pcDays[k];if(!l)return"";const ms=l.reduce((t,x)=>t+x.to-x.from,0);
+  return (ms>=60000?`<span class="h">${hm(ms)}</span>`:"")+(l.some(x=>x.in)?'<i class="ln in"></i>':"")+(l.some(x=>x.out)?'<i class="ln out"></i>':"")};
 const renderCal=()=>{
   $("m").textContent=M[m]+" "+y;
   $("p").disabled=y<MIN_Y||(y===MIN_Y&&m<=MIN_M);
@@ -113,7 +162,7 @@ const renderCal=()=>{
   let best=null,bp=100;
   for(let i=0;i<len;i++){const k=key(i);if(tracked(k)){const p=dayPct(k);if(p>bp){bp=p;best=k}}}
   const cell=i=>{const k=key(i),f=k>t,tr=tracked(k),p=tr?dayPct(k):0,c=k===best?"b":cls(p);
-    return `<div class="c${f?" f":""}${tr?" "+c:""}${k===t?" t":""}${editable(k)?" e":""}${k===sel&&k!==t?" s":""}" data-k="${k}"><span class="n">${i+1}</span>${tr?`<span class="v">${p}%</span>`:""}</div>`};
+    return `<div class="c${f?" f":""}${tr?" "+c:""}${k===t?" t":""}${editable(k)?" e":""}${k===sel&&k!==t?" s":""}" data-k="${k}"><span class="n">${i+1}</span>${tr?`<span class="v">${p}%</span>`:""}${pcCell(k)}</div>`};
   $("cal").innerHTML="MTWTFSS".split("").map(d=>`<div class="d">${d}</div>`).join("")
     +'<div class="c x"></div>'.repeat(first)
     +Array.from({length:len},(_,i)=>cell(i)).join("");
@@ -124,6 +173,9 @@ const renderActs=()=>{
   $("td").textContent=new Date(t+"T12:00:00").toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"});
   const bd=document.querySelector(".c.b");
   $("tp").textContent=p+"%";$("tp").className="pill "+(bd&&bd.dataset.k===t?"b":cls(p));
+  const pl=pcDays[t];
+  $("pc").hidden=!pl;
+  if(pl)$("pc").innerHTML="PC <b>"+hm(pl.reduce((a,x)=>a+x.to-x.from,0))+"</b> · "+pl.map(x=>tm(x.from)+"–"+(x.live?"now":tm(x.to))+(x.in||x.out?" (part of a "+hm(x.e-x.s)+" session)":"")).join(", ");
   const l=named();
   $("acts").innerHTML=l.length?l.map(a=>{const c=d[a.id]||0;
     return `<div class="a"><span>${esc(a.name)}</span><button class="up" data-u="${a.id}">+${pts(a)}%${c?" ×"+c:""}</button><button class="dn" data-d="${a.id}" aria-label="Remove one ${esc(a.name)}"${c?"":" disabled"}>−</button></div>`}).join(""):'<p class="empty">Add activities in ⚙ settings.</p>';
@@ -143,7 +195,10 @@ $("list").oninput=e=>{const t=e.target,i=t.dataset.i;if(i==null)return;
 $("list").onclick=e=>{const b=e.target.closest("[data-del]");if(!b)return;acts.splice(+b.dataset.del,1);saveA();drawList();render()};
 $("add").onclick=()=>{acts.push({id:uid(),name:"",pts:""});saveA();drawList();const r=$("list").querySelectorAll("input[data-f=name]");r[r.length-1].focus()};
 const sh=$("sh");
-$("g").onclick=()=>{drawList();sh.classList.add("on")};
+$("g").onclick=()=>{drawList();$("gid").value=gid;sh.classList.add("on")};
+$("gid").onchange=e=>{const v=e.target.value.trim(),m=v.match(/[0-9a-f]{20,40}(?=[^0-9a-f]*$)/i);
+  gid=m?m[0]:"";e.target.value=gid;$("gmsg").textContent=gid?"Loading…":v?"That doesn't look like a gist ID.":"PC hours hidden.";
+  try{localStorage.setItem(LG,gid)}catch(x){}if(!gid){pc=null;try{localStorage.removeItem(LP)}catch(x){}}loadPc()};
 const close=()=>{acts=acts.filter(a=>a.name.trim()||a.pts);saveA();sh.classList.remove("on");render()};
 $("x").onclick=close;
 sh.onclick=e=>{if(e.target===sh)close()};
@@ -154,7 +209,10 @@ $("n").onclick=()=>{if($("n").disabled)return;m++;if(m>11){m=0;y++}renderCal()};
 // new day while open
 const tick=()=>{const n=new Date();if(keyOf(n)!==keyOf(now)){const was=sel===keyOf(now);now=n;if(was)sel=keyOf(now);render()}};
 setInterval(tick,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
-saveA();render();
+// PC time: on open, when coming back to the page, and every 5 min while visible
+const pcTick=()=>{if(!document.hidden&&gid&&Date.now()-pcAt>4*60000)loadPc()};
+setInterval(pcTick,60000);document.addEventListener("visibilitychange",pcTick);
+saveA();indexPc();render();pcTick();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }</script>
 </body>
